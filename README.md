@@ -7,6 +7,7 @@
 [![Python 3.11+](https://img.shields.io/pypi/pyversions/swallo)](https://pypi.org/project/swallo/)
 [![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/raunaknayak12/swallo/blob/main/LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/raunaknayak12/swallo/badge)](https://securityscorecards.dev/viewer/?uri=github.com/raunaknayak12/swallo)
+[![PyPI Downloads](https://static.pepy.tech/personalized-badge/swallo?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/swallo)
 
 Portable, reviewable handoff between any AI chat agent and any IDE with zero-network runtime isolation.
 
