@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -65,5 +66,21 @@ def test_mcp_stdio_tool_catalog(tmp_path: Path) -> None:
                 "diff",
                 "list_contexts",
             }
+
+    asyncio.run(asyncio.wait_for(verify(), timeout=60))
+
+
+def test_mcp_stdio_registered_project_boundary(tmp_path: Path) -> None:
+    async def verify() -> None:
+        async with _connected_server(tmp_path) as session:
+            rejected = await session.call_tool("list_contexts", {"project": "unknown-project"})
+            assert rejected.isError
+
+            result = await session.call_tool("list_contexts", {"project": "smoke-project"})
+            assert not result.isError, result
+            assert len(result.content) == 1
+            text = getattr(result.content[0], "text", None)
+            assert text is not None
+            assert json.loads(text) == []
 
     asyncio.run(asyncio.wait_for(verify(), timeout=60))
