@@ -5,9 +5,6 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-      - "python"
     ignore:
       - dependency-name: "mcp"
         update-types: ["version-update:semver-major"]
@@ -17,9 +14,6 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-      - "github-actions"
     groups:
       codeql-action:
         patterns:
