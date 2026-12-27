@@ -1,0 +1,72 @@
+name: Dependabot integration validation (no publish)
+on:
+  push:
+    branches: ["fix/dependabot-validation-20261227"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - name: Build and validate distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: validation-distributions
+          path: dist/
+          if-no-files-found: error
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: validation-distributions
+          path: dist/
+      - name: Check artifact digest and install wheel
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          python -m venv validation-venv
+          source validation-venv/bin/activate
+          wheel=$(echo dist/*.whl)
+          python -m pip install "$wheel"
+          python -W error -c "import swallo; print(swallo.__version__)"
+          swallo --help
+          python -m pip install "$wheel[mcp,sign]"
+          python -c "from mcp.server.fastmcp import FastMCP; print('MCP v1 import passed')"
+          python scripts/validate_new_user.py
+      - name: Verify actual MCP stdio handshake and tool catalog
+        run: |
+          source validation-venv/bin/activate
+          python - <<'PY'
+          import asyncio, os, subprocess, sys, tempfile
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          async def verify():
+              with tempfile.TemporaryDirectory() as home:
+                  env = dict(os.environ, SWALLO_HOME=home)
+                  subprocess.run([sys.executable, "-m", "swallo", "init"], env=env, check=True)
+                  params = StdioServerParameters(command=sys.executable, args=["-m", "swallo", "mcp"], env=env)
+                  async with stdio_client(params) as (read, write):
+                      async with ClientSession(read, write) as session:
+                          await session.initialize()
+                          tools = await session.list_tools()
+                          names = {tool.name for tool in tools.tools}
+                          assert names == {"save_context", "load_context", "get_context", "verify_context", "merge_contexts", "diff", "list_contexts"}, names
+                          result = await session.call_tool("list_contexts", {"project": "default"})
+                          assert not result.isError, result
+                          print("MCP handshake, seven tools, and list_contexts passed")
+          asyncio.run(asyncio.wait_for(verify(), timeout=60))
+          PY
