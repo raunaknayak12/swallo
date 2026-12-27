@@ -16,6 +16,8 @@ Executes outside the repository in an isolated virtual environment to verify:
 from __future__ import annotations
 
 # ruff: noqa: S101, S603, S607
+import argparse
+import importlib.util
 import json
 import os
 import shutil
@@ -252,17 +254,20 @@ def test_actionable_errors(temp_dir: Path) -> None:
     print("  -> Actionable error handling PASSED")
 
 
-def test_mcp_fastmcp_and_invariants(temp_dir: Path) -> None:
+def test_mcp_fastmcp_and_invariants(temp_dir: Path, *, require_mcp: bool = False) -> None:
     print("Testing FastMCP integration and MCP invariants...")
-    try:
-        from mcp.server.fastmcp import FastMCP
-
-        if FastMCP is None:
-            raise ImportError("FastMCP is None")
-        from swallo.server.mcp_server import SwalloService, create_mcp_server
-    except ImportError as e:
-        print(f"MCP extra not installed or failed to import FastMCP: {e}")
+    if importlib.util.find_spec("mcp") is None:
+        if require_mcp:
+            raise RuntimeError("MCP extra is required but not installed")
+        print("  -> MCP extra intentionally absent (core-only validation)")
         return
+
+    # A present but incompatible MCP SDK must fail validation.
+    from mcp.server.fastmcp import FastMCP
+
+    from swallo.server.mcp_server import SwalloService, create_mcp_server
+
+    assert FastMCP is not None
 
     mcp_store = temp_dir / ".swallo_mcp_home"
     env = os.environ.copy()
@@ -283,6 +288,13 @@ def test_mcp_fastmcp_and_invariants(temp_dir: Path) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Validate an installed Swallo distribution")
+    parser.add_argument(
+        "--require-mcp",
+        action="store_true",
+        help="Fail if the optional MCP extra is absent or incompatible.",
+    )
+    args = parser.parse_args()
     temp_dir = Path(tempfile.mkdtemp(prefix="swallo_new_user_"))
     try:
         test_import_and_isolation()
@@ -290,7 +302,7 @@ def main() -> int:
         test_golden_path_and_lifecycle(temp_dir)
         test_upgrade_path(temp_dir)
         test_actionable_errors(temp_dir)
-        test_mcp_fastmcp_and_invariants(temp_dir)
+        test_mcp_fastmcp_and_invariants(temp_dir, require_mcp=args.require_mcp)
         print("\nAll new-user validation checks completed successfully!")
         return 0
     finally:
