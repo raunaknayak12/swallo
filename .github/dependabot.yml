@@ -7,7 +7,8 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       - dependency-name: "mcp"
-        update-types: ["version-update:semver-major"]
+        # MCP SDK 2.x changes server API; migrate in Swallo v0.2.
+        versions: [">=2.0.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
