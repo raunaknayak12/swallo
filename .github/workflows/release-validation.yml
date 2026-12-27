@@ -1,0 +1,67 @@
+name: Release Candidate Validation
+# This workflow checks the same distribution handoff as publishing, but cannot publish.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Build and validate distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Verify digest and install the built wheel in isolation
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          python -m venv validation-venv
+          source validation-venv/bin/activate
+          wheel=$(echo dist/*.whl)
+          python -m pip install "$wheel"
+          python -W error -c "import swallo; print(swallo.__version__)"
+          swallo --help
+          python scripts/validate_new_user.py
+      - name: Validate installed MCP extra and actual tool calls
+        run: |
+          source validation-venv/bin/activate
+          wheel=$(echo dist/*.whl)
+          python -m pip install "$wheel[mcp,sign]" pytest
+          python -m pip check
+          python scripts/validate_new_user.py --require-mcp
+          python -m pytest tests/test_mcp_stdio.py -ra
