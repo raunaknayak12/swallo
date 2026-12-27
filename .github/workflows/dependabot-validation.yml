@@ -65,7 +65,9 @@ jobs:
                           tools = await session.list_tools()
                           names = {tool.name for tool in tools.tools}
                           assert names == {"save_context", "load_context", "get_context", "verify_context", "merge_contexts", "diff", "list_contexts"}, names
-                          result = await session.call_tool("list_contexts", {"project": "default"})
+                          invalid = await session.call_tool("list_contexts", {"project": "default"})
+                          assert invalid.isError, invalid
+                          result = await session.call_tool("list_contexts", {"project": "swallo"})
                           assert not result.isError, result
                           print("MCP handshake, seven tools, and list_contexts passed")
           asyncio.run(asyncio.wait_for(verify(), timeout=60))
