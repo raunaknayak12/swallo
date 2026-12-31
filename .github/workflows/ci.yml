@@ -96,10 +96,11 @@ jobs:
           python -W error -c "import swallo; print('swallo version:', swallo.__version__)"
           python -c "import sys; assert 'cryptography' not in sys.modules; assert 'tiktoken' not in sys.modules; assert 'mcp' not in sys.modules; print('Verified core runtime dependency isolation')"
 
+      - name: Install core test dependencies
+        run: python -m pip install pytest hypothesis
+
       - name: Run core tests with pytest
-        run: |
-          python -m pip install pytest hypothesis
-          python -m pytest
+        run: python -m pytest
 
   security-scan:
     runs-on: ubuntu-latest
