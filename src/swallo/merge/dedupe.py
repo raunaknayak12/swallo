@@ -144,21 +144,33 @@ def find_near_duplicates(
         similarity descending.
     """
     pairs: list[tuple[int, int, float]] = []
-    n = len(items)
+    values = [normalize_text(str(it.get("value") or it.get("text") or "")) for it in items]
+    tokens = [set(value.split()) for value in values]
+    postings: dict[str, list[int]] = {}
+    for index, words in enumerate(tokens):
+        for word in words:
+            postings.setdefault(word, []).append(index)
 
-    for i in range(n):
-        value_i = str(items[i].get("value") or items[i].get("text") or "")
-        hash_i = normalized_hash(value_i)
+    for i, words in enumerate(tokens):
+        candidates: set[int] = set()
+        if threshold <= 0:
+            candidates.update(range(i + 1, len(items)))
+        elif words:
+            # Search rare words first. A match missing all searched words
+            # can score at most remaining_words / len(words).
+            remaining = len(words)
+            for word in sorted(words, key=lambda w: len(postings[w])):
+                if remaining / len(words) < threshold:
+                    break
+                candidates.update(j for j in postings[word] if j > i)
+                remaining -= 1
 
-        for j in range(i + 1, n):
-            value_j = str(items[j].get("value") or items[j].get("text") or "")
-            hash_j = normalized_hash(value_j)
-
-            # Skip exact duplicates — handled by deduplicate_items
-            if hash_i == hash_j:
+        for j in sorted(candidates):
+            if values[i] == values[j]:
                 continue
-
-            sim = jaccard_similarity(value_i, value_j)
+            overlap = len(words & tokens[j])
+            union_size = len(words) + len(tokens[j]) - overlap
+            sim = overlap / union_size if union_size else 1.0
             if sim >= threshold:
                 pairs.append((i, j, sim))
 

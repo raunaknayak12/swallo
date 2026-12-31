@@ -5,7 +5,7 @@
 [![CodeQL](https://github.com/raunaknayak12/swallo/actions/workflows/codeql.yml/badge.svg)](https://github.com/raunaknayak12/swallo/actions/workflows/codeql.yml)
 [![PyPI](https://img.shields.io/pypi/v/swallo.svg)](https://pypi.org/project/swallo/)
 [![Python 3.11+](https://img.shields.io/pypi/pyversions/swallo)](https://pypi.org/project/swallo/)
-[![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/raunaknayak12/swallo/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/raunaknayak12/swallo/blob/main/README.md#license)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/raunaknayak12/swallo/badge)](https://securityscorecards.dev/viewer/?uri=github.com/raunaknayak12/swallo)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/swallo?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/swallo)
 
@@ -269,8 +269,6 @@ Swallo is an open, welcoming community. All participants are expected to adhere 
 
 ## License
 
-This project is dual-licensed under:
-- [MIT License](LICENSE-MIT)
-- [Apache License, Version 2.0](LICENSE-APACHE)
-
-at your option. See [LICENSE](LICENSE) for details.
+Swallo is dual-licensed under `MIT OR Apache-2.0`. Choose either license:
+- [MIT License](LICENSE)
+- [Apache License, Version 2.0](docs/LICENSE-APACHE)
