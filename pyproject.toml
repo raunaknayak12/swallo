@@ -8,6 +8,7 @@ version = "0.1.4"
 description = "Portable, reviewable handoff between any chat agent and any IDE"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
+license-files = ["LICENSE", "docs/LICENSE-APACHE"]
 authors = [
     { name = "Raunak Nayak", email = "raunakpython11@gmail.com" }
 ]

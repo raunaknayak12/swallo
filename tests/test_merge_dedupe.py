@@ -179,3 +179,30 @@ class TestFindNearDuplicates:
         # With a low threshold at least one pair should appear
         pairs_low = find_near_duplicates(items, threshold=0.3)
         assert len(pairs_low) >= 1
+
+
+def test_indexed_matches_equal_pairwise_reference() -> None:
+    from swallo.merge.normalize import normalized_hash
+
+    values = [
+        "", "!!!", "a", "A.", "a b", "b a", "a b c", "a c", "café", "cafe\u0301",
+        "a b c d e f g", "a b c d e f h", "a b c d e f", "a a b", "unrelated",
+    ]
+    items = [_item(value) for value in values]
+    for threshold in (0.0, 0.25, 0.5, 2 / 3, 0.85, 6 / 7, 1.0):
+        expected = []
+        for i, left in enumerate(values):
+            for j in range(i + 1, len(values)):
+                right = values[j]
+                if normalized_hash(left) != normalized_hash(right):
+                    score = jaccard_similarity(left, right)
+                    if score >= threshold:
+                        expected.append((i, j, score))
+        expected.sort(key=lambda pair: pair[2], reverse=True)
+        assert find_near_duplicates(items, threshold) == expected
+
+
+def test_large_sparse_batch_with_common_words() -> None:
+    items = [_item(f"keep project setting option{i}") for i in range(10_000)]
+    items.append(_item("option42 setting project keep"))
+    assert find_near_duplicates(items) == [(42, 10_000, 1.0)]

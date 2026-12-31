@@ -32,7 +32,7 @@ description = "Reviewable handoff of AI conversation context between chat agents
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT OR Apache-2.0"       # SPDX expression (PEP 639)
-license-files = ["LICENSE*", "LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE", "docs/LICENSE-APACHE"]
 authors = [{ name = "TBD" }]
 keywords = ["mcp", "context", "handoff", "ai", "agents"]
 classifiers = [
@@ -113,7 +113,7 @@ Support each minor version of Python while it is supported upstream (verify date
 
 ## 10. License & Code of Conduct
 
-Swallo is dual-licensed under the **MIT License** (`LICENSE-MIT`) and the **Apache License, Version 2.0** (`LICENSE-APACHE`), at the user's option. All contributors and participants must adhere to the [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant v2.1).
+Swallo is dual-licensed under the **MIT License** (`LICENSE`) and the **Apache License, Version 2.0** (`docs/LICENSE-APACHE`), at the user's option. All contributors and participants must adhere to the [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant v2.1).
 
 ---
 
